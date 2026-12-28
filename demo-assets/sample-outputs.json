@@ -1,0 +1,39 @@
+{
+  "calling_confirm": {
+    "state": "confirmed",
+    "outcome": "confirmed",
+    "message": "Your visit is confirmed for tomorrow."
+  },
+  "detail_complete": {
+    "state": "detail_complete",
+    "details": {
+      "applianceProblem": "Fridge is not cooling",
+      "addressLandmark": "City Hospital",
+      "preferredTimeSlot": "after 3 pm",
+      "language": "en",
+      "confidence": 0.95,
+      "missingFields": [],
+      "uncertainFields": [],
+      "route": "detail_complete",
+      "handoffRequired": false
+    }
+  },
+  "rag_success": {
+    "state": "rag_success",
+    "source": "Air conditioner inspection",
+    "answer": "The air conditioner inspection charge is ₹499. Inspection only; repair parts are extra."
+  },
+  "rag_miss": {
+    "state": "rag_miss",
+    "handoffRequired": true,
+    "answer": "I do not know that from the available FAQ or price list. A human will review this question."
+  },
+  "schedule_summary": {
+    "confirmed": 3,
+    "cancelled": 2,
+    "rescheduled": 1,
+    "human_handoff": 3,
+    "opt_out": 1,
+    "waiting_fills": 2
+  }
+}

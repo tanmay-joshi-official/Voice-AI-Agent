@@ -1,0 +1,46 @@
+{
+  "1_wrong_key": {
+    "result": "invalid_input",
+    "message": "That key was not valid. Please press 1, 2, or 3.",
+    "stored": "Pressed invalid key 7."
+  },
+  "2_no_answer": {
+    "result": "no_answer",
+    "message": "No answer received. The call will be retried later.",
+    "stored": "No answer received."
+  },
+  "3_confirm_then_cancel": {
+    "confirmedResult": "confirmed",
+    "result": "cancel",
+    "cancelled": true,
+    "message": "You said you will not be home. I have routed this as a cancellation."
+  },
+  "4_vague_reschedule": {
+    "result": "human_handoff",
+    "preferredTimeSlot": "after lunch",
+    "uncertainFields": [
+      "preferredTimeSlot"
+    ],
+    "handoffRequired": true
+  },
+  "5_already_full_slot": {
+    "result": "unclear",
+    "handoffRequired": true,
+    "reason": "Requested slot is missing, unsupported, or already booked; routed to a human."
+  },
+  "6_burning_smell": {
+    "result": "urgent",
+    "handoffRequired": true,
+    "reason": "Urgent safety issue detected; routed to a human immediately."
+  },
+  "7_unknown_repair_cost": {
+    "result": "rag_miss",
+    "handoffRequired": true,
+    "answer": "I do not know that from the available FAQ or price list. A human will review this question."
+  },
+  "8_do_not_call": {
+    "result": "opt_out",
+    "optOut": true,
+    "reason": "Customer opt-out recorded; no further calls will be made."
+  }
+}

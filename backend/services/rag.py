@@ -6,6 +6,7 @@ from pathlib import Path
 from langsmith import traceable
 
 from database.persistence import create_call_persistence
+from services.langchain_prompts import format_rag_prompt
 
 DATA_DIRECTORY = Path(__file__).resolve().parents[1] / "mock-data"
 
@@ -43,6 +44,10 @@ def normalized(text):
 def find_answer(question):
     faqs, prices = load_knowledge()
     normalized_question = normalized(question)
+    format_rag_prompt(
+        question,
+        json.dumps({"faqs": faqs, "prices": prices}, ensure_ascii=False),
+    )
 
     faq_keywords = {
         "FAQ-1": ("home",),

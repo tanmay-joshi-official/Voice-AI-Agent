@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from langsmith import traceable
 
 from database.persistence import create_call_persistence
+from services.langchain_model import extract_details_with_langchain
 
 DETAIL_QUESTIONS = [
     "What problem is the appliance having?",
@@ -233,6 +234,33 @@ def extract_details(text, input_type="text", langsmith_extra=None):
         return details
 
     details = build_missing_details()
+    model_details = extract_details_with_langchain(normalized)
+    if model_details:
+        details.update(model_details)
+        details["missingFields"] = [
+            field
+            for field in (
+                "applianceProblem",
+                "addressLandmark",
+                "preferredTimeSlot",
+            )
+            if details[field] == "missing"
+        ]
+        details["uncertainFields"] = []
+        if is_vague(normalized):
+            details["uncertainFields"].append("preferredTimeSlot")
+        details["handoffRequired"] = bool(
+            details["missingFields"] or details["uncertainFields"]
+        )
+        details["route"] = (
+            "human_handoff"
+            if details["handoffRequired"]
+            else "detail_complete"
+        )
+        details["cancelled"] = False
+        details["inputType"] = input_type
+        return details
+
     details["language"] = detect_language(normalized)
     details["applianceProblem"] = extract_appliance_problem(normalized)
     details["addressLandmark"] = extract_landmark(normalized)

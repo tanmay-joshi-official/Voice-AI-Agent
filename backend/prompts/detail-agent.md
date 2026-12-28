@@ -11,5 +11,8 @@ Extract:
 
 Accept free text or speech in Hindi or English. Preserve uncertain details instead of guessing.
 
-<!-- TODO(Prompt 3): Add structured-output instructions and examples. -->
+The runtime prompt and Pydantic structured-output parser are in
+`backend/services/langchain_prompts.py`. The deterministic fallback is in
+`backend/services/detail_agent.py`; an optional OpenAI model call can replace
+the fallback when `OPENAI_API_KEY` is configured.
 

@@ -12,6 +12,7 @@ from services.detail_agent import (
 )
 from services.rag import answer_question, find_answer, rag_trace_extra
 from services.decision_agent import build_schedule, decision_trace_extra
+from services.agent_graph import run_agent_graph
 
 
 def receive_call_response(call_id: str, payload: dict):
@@ -97,4 +98,8 @@ def build_schedule_flow(payload: dict):
             "schedule_success",
         ),
     )
+
+
+def run_agent_graph_flow(payload: dict):
+    return run_agent_graph(payload)
 

@@ -8,5 +8,7 @@ Classify keypad input as confirm, cancel, reschedule, no-answer, or wrong-key.
 Save every response exactly as received. For wrong keys, ask once to retry.
 Do not invent a customer decision.
 
-<!-- TODO(Prompt 2): Replace this outline with the final LangChain prompt template. -->
+The runtime prompt is `CALL_PROMPT` in `backend/services/calling_agent.py`.
+The deterministic calling flow uses the exact response text and classifies
+`1`, `2`, `3`, invalid keys, and no-answer outcomes.
 

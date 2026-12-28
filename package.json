@@ -6,7 +6,7 @@
     "dev:frontend": "npm --prefix frontend run dev",
     "dev:backend": "backend\\.venv\\Scripts\\python.exe -m uvicorn main:app --app-dir backend --reload --port 3001",
     "build": "npm --prefix frontend run build",
-    "check": "python -c \"import ast,pathlib; files=list(pathlib.Path('backend').rglob('*.py')); [ast.parse(p.read_text(encoding='utf-8')) for p in files if '.venv' not in p.parts]; print('Python syntax ok')\" && npm --prefix frontend run build"
+    "check": "backend\\.venv\\Scripts\\python.exe backend/tests/run_eight_cases.py && npm --prefix frontend run build"
   },
   "engines": {
     "node": ">=20.9"
