@@ -1,38 +1,50 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 const keypadKeys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
-
-const initialTranscript = [
-  {
-    id: 1,
-    speaker: "agent",
-    text: "Hello, this is the repair desk calling about tomorrow's visit.",
-  },
-  {
-    id: 2,
-    speaker: "agent",
-    text: "Press 1 to confirm, 2 to cancel, or 3 to reschedule.",
-  },
+const demoFlows = [
+  { label: "Confirm", caseNumber: 1, rawValue: "1" },
+  { label: "Cancel", caseNumber: 2, rawValue: "2" },
+  { label: "Reschedule", caseNumber: 3, rawValue: "3" },
+  { label: "Wrong key", caseNumber: 4, rawValue: "7" },
+  { label: "No answer", caseNumber: 5, inputType: "no-answer" },
 ];
 
-const initialTimeline = [
-  { id: 1, label: "Call queued", detail: "Tomorrow's 10:30 AM visit", tone: "neutral" },
-  { id: 2, label: "Ringing", detail: "Customer number masked for demo", tone: "ringing" },
-];
+const stateLabels = {
+  ringing: "Ringing",
+  connected: "Connected",
+  waiting_for_response: "Waiting for response",
+  confirmed: "Confirmed",
+  cancelled: "Cancelled",
+  reschedule_requested: "Reschedule requested",
+  invalid_input: "Invalid input",
+  no_answer: "No answer",
+  ended: "Call ended",
+};
+
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function apiRequest(path, options = {}) {
+  const response = await fetch(`${API_URL}${path}`, {
+    headers: { "Content-Type": "application/json", ...options.headers },
+    ...options,
+  });
+  const body = await response.json();
+  if (!response.ok) {
+    throw new Error(body.detail || "The call service returned an error.");
+  }
+  return body;
+}
 
 function StatusBadge({ state }) {
-  const labels = {
-    ringing: "Ringing",
-    "in-call": "In call",
-    ended: "Call ended",
-  };
-
   return (
     <span className={`status-badge status-${state}`}>
       <span className="status-dot" />
-      {labels[state]}
+      {stateLabels[state] || state}
     </span>
   );
 }
@@ -55,63 +67,153 @@ function Timeline({ events }) {
 
 export default function App() {
   const [callState, setCallState] = useState("ringing");
+  const [callId, setCallId] = useState("");
+  const [caseNumber, setCaseNumber] = useState(1);
   const [selectedResponse, setSelectedResponse] = useState("");
-  const [transcript, setTranscript] = useState(initialTranscript);
-  const [timeline, setTimeline] = useState(initialTimeline);
+  const [transcript, setTranscript] = useState([]);
+  const [timeline, setTimeline] = useState([]);
+  const [outcomeMessage, setOutcomeMessage] = useState("");
+  const [error, setError] = useState("");
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [isBusy, setIsBusy] = useState(false);
 
   const callDuration = useMemo(() => {
-    if (callState === "ringing") return "Waiting";
-    if (callState === "ended") return "00:42";
-    return "00:18";
+    const minutes = Math.floor(elapsedSeconds / 60);
+    const seconds = elapsedSeconds % 60;
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  }, [elapsedSeconds]);
+
+  useEffect(() => {
+    const activeStates = ["connected", "waiting_for_response"];
+    if (!activeStates.includes(callState)) return undefined;
+    const timer = window.setInterval(() => {
+      setElapsedSeconds((current) => current + 1);
+    }, 1000);
+    return () => window.clearInterval(timer);
   }, [callState]);
 
   function addTimeline(label, detail, tone = "neutral") {
     setTimeline((current) => [
       ...current,
-      { id: Date.now(), label, detail, tone },
+      { id: `${Date.now()}-${current.length}`, label, detail, tone },
     ]);
   }
 
-  function answerCall() {
-    setCallState("in-call");
-    addTimeline("Call answered", "Agent is speaking", "success");
-  }
-
-  function hangUp() {
-    setCallState("ended");
-    addTimeline("Call ended", "Response saved for later processing", "ended");
-  }
-
-  function retryCall() {
+  async function startCall({ retryOf = null, demoCaseNumber = 1 } = {}) {
+    setIsBusy(true);
+    setError("");
     setCallState("ringing");
     setSelectedResponse("");
-    addTimeline("Retry queued", "A new simulated call attempt", "ringing");
+    setOutcomeMessage("");
+    setElapsedSeconds(0);
+    setCaseNumber(demoCaseNumber);
+    try {
+      const data = await apiRequest("/api/calls/start", {
+        method: "POST",
+        body: JSON.stringify({
+          caseNumber: demoCaseNumber,
+          retryOf,
+        }),
+      });
+      setCallId(data.callId);
+      setTranscript(data.transcript);
+      setTimeline([
+        { id: "queued", label: "Call queued", detail: `Case ${demoCaseNumber}`, tone: "neutral" },
+        { id: "ringing", label: "Ringing", detail: "Customer number masked for demo", tone: "ringing" },
+      ]);
+      return data;
+    } catch (requestError) {
+      setError(requestError.message);
+      return null;
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function answerCall(currentCallId = callId, currentCaseNumber = caseNumber) {
+    if (!currentCallId) {
+      const started = await startCall({ demoCaseNumber: currentCaseNumber });
+      if (!started) return;
+      currentCallId = started.callId;
+    }
+
+    setIsBusy(true);
+    setError("");
+    setCallState("connected");
+    try {
+      const data = await apiRequest(`/api/calls/${currentCallId}/answer`, {
+        method: "POST",
+        body: JSON.stringify({ caseNumber: currentCaseNumber }),
+      });
+      setTranscript(data.transcript);
+      addTimeline("Call answered", "Agent connected", "success");
+      await delay(450);
+      setCallState("waiting_for_response");
+      addTimeline("Waiting for response", "Press 1, 2, or 3", "neutral");
+    } catch (requestError) {
+      setError(requestError.message);
+      setCallState("ended");
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function submitResponse(
+    rawValue = selectedResponse,
+    inputType = "keypad",
+    currentCallId = callId,
+    currentCaseNumber = caseNumber,
+  ) {
+    if (!currentCallId || (inputType === "keypad" && !rawValue)) return;
+
+    setIsBusy(true);
+    setError("");
+    try {
+      const data = await apiRequest(`/api/calls/${currentCallId}/respond`, {
+        method: "POST",
+        body: JSON.stringify({
+          caseNumber: currentCaseNumber,
+          rawValue,
+          inputType,
+        }),
+      });
+      setTranscript(data.transcript);
+      setCallState(data.state);
+      setOutcomeMessage(data.message);
+      addTimeline(
+        data.outcome === "invalid_input" ? "Invalid key logged" : "Response recorded",
+        data.outcome,
+        data.outcome === "invalid_input" ? "ended" : "success",
+      );
+      await delay(1200);
+      setCallState("ended");
+    } catch (requestError) {
+      setError(requestError.message);
+      setCallState("ended");
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function runDemoFlow(flow) {
+    const started = await startCall({ demoCaseNumber: flow.caseNumber });
+    if (!started) return;
+    await answerCall(started.callId, flow.caseNumber);
+    await delay(500);
+    await submitResponse(
+      flow.rawValue || "",
+      flow.inputType || "keypad",
+      started.callId,
+      flow.caseNumber,
+    );
   }
 
   function chooseResponse(value) {
     setSelectedResponse(value);
-    setTranscript((current) => [
-      ...current,
-      {
-        id: Date.now(),
-        speaker: "customer",
-        text: `Customer chose ${value}.`,
-      },
-    ]);
   }
 
-  function submitResponse() {
-    if (!selectedResponse) return;
-
-    setTranscript((current) => [
-      ...current,
-      {
-        id: Date.now(),
-        speaker: "agent",
-        text: `Response ${selectedResponse} recorded. TODO: connect to the agent service.`,
-      },
-    ]);
-    addTimeline("Response submitted", `Key ${selectedResponse} captured`, "success");
+  function retryCall() {
+    startCall({ retryOf: callId, demoCaseNumber: caseNumber });
   }
 
   return (
@@ -119,11 +221,24 @@ export default function App() {
       <section className="intro-panel">
         <div className="eyebrow"><span className="eyebrow-dot" />Voice AI Agent assignment</div>
         <h1>Repair visit<br />call simulator</h1>
-        <p>A realistic phone-call shell for confirming visits, collecting details, and routing unclear cases to a human.</p>
+        <p>A deterministic phone-call simulation for confirm, cancel, reschedule, invalid key, and no-answer cases.</p>
         <div className="assignment-chips">
           <span>Text simulation</span>
-          <span>Hindi + English</span>
-          <span>Human handoff</span>
+          <span>Hindi + English ready</span>
+          <span>Human handoff ready</span>
+        </div>
+        <div className="demo-flows">
+          <span>Scripted demo flows</span>
+          {demoFlows.map((flow) => (
+            <button
+              key={flow.label}
+              type="button"
+              onClick={() => runDemoFlow(flow)}
+              disabled={isBusy}
+            >
+              {flow.label}
+            </button>
+          ))}
         </div>
       </section>
 
@@ -146,15 +261,34 @@ export default function App() {
             <span className="call-duration">{callDuration}</span>
           </div>
 
+          {outcomeMessage && (
+            <div className={`outcome-banner outcome-${callState}`}>
+              {outcomeMessage}
+            </div>
+          )}
+
+          {error && <div className="error-banner">{error}</div>}
+
           <div className="call-actions">
             {callState === "ringing" && (
-              <button type="button" className="action-primary" onClick={answerCall}>↗ Answer call</button>
+              <button type="button" className="action-primary" onClick={() => answerCall()} disabled={isBusy}>
+                ↗ Answer call
+              </button>
             )}
-            {callState === "in-call" && (
-              <button type="button" className="action-hangup" onClick={hangUp}>⌁ Hang up</button>
+            {["connected", "waiting_for_response"].includes(callState) && (
+              <>
+                <button type="button" className="action-hangup" onClick={() => submitResponse("", "no-answer")} disabled={isBusy}>
+                  ⌁ No answer
+                </button>
+                <button type="button" className="action-secondary" onClick={() => submitResponse("", "no-answer")} disabled={isBusy}>
+                  End call
+                </button>
+              </>
             )}
             {callState === "ended" && (
-              <button type="button" className="action-primary" onClick={retryCall}>↻ Retry call</button>
+              <button type="button" className="action-primary" onClick={retryCall} disabled={isBusy}>
+                ↻ Retry call
+              </button>
             )}
           </div>
 
@@ -171,7 +305,7 @@ export default function App() {
                   type="button"
                   className="keypad-key"
                   onClick={() => chooseResponse(key)}
-                  disabled={callState !== "in-call"}
+                  disabled={callState !== "waiting_for_response" || isBusy}
                 >
                   {key}
                 </button>
@@ -179,7 +313,7 @@ export default function App() {
             </div>
             <div className="quick-actions">
               {[["1", "Confirm"], ["2", "Cancel"], ["3", "Reschedule"]].map(([key, label]) => (
-                <button key={key} type="button" onClick={() => chooseResponse(key)} disabled={callState !== "in-call"}>
+                <button key={key} type="button" onClick={() => chooseResponse(key)} disabled={callState !== "waiting_for_response" || isBusy}>
                   {label}
                 </button>
               ))}
@@ -187,8 +321,8 @@ export default function App() {
             <button
               type="button"
               className="submit-response"
-              onClick={submitResponse}
-              disabled={!selectedResponse || callState !== "in-call"}
+              onClick={() => submitResponse()}
+              disabled={!selectedResponse || callState !== "waiting_for_response" || isBusy}
             >
               Submit response
             </button>
@@ -199,12 +333,12 @@ export default function App() {
           <section className="panel-section transcript-section">
             <div className="panel-heading">
               <div><span>Live transcript</span><h2>Conversation</h2></div>
-              <span className="live-pill">Demo</span>
+              <span className="live-pill">Live</span>
             </div>
             <div className="transcript" aria-live="polite">
-              {transcript.map((entry) => (
-                <div key={entry.id} className={`transcript-entry ${entry.speaker}`}>
-                  <span>{entry.speaker === "agent" ? "AI" : "Customer"}</span>
+              {transcript.map((entry, index) => (
+                <div key={`${entry.createdAt}-${index}`} className={`transcript-entry ${entry.speaker}`}>
+                  <span>{entry.speaker === "agent" ? "AI" : entry.speaker}</span>
                   <p>{entry.text}</p>
                 </div>
               ))}
@@ -221,4 +355,3 @@ export default function App() {
     </main>
   );
 }
-

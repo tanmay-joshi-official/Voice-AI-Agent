@@ -1,7 +1,7 @@
 # Voice AI Agent — Repair Visit Confirmation
 
 Starter repository for the Shramii AI/ML Intern Assignment. It contains a
-Next.js JavaScript phone-call UI and a FastAPI backend scaffold.
+Next.js JavaScript call simulator and a FastAPI calling-agent service.
 
 ## Structure
 
@@ -23,8 +23,10 @@ Call response -> Calling agent -> Detail agent -> Decision agent
                                   +-> RAG answer
 ```
 
-The current frontend is a UI shell. The backend currently receives responses
-and exposes a health endpoint; agent business logic remains for Prompt 2.
+The calling-agent flow is now deterministic and end to end. The frontend
+starts calls, answers them, waits for a response, submits keypad input, and
+shows the final outcome. The backend classifies valid keys, invalid keys, and
+no-answer cases.
 
 ## Database Design
 
@@ -32,6 +34,8 @@ and exposes a health endpoint; agent business logic remains for Prompt 2.
   call responses, and final schedule rows.
 - **MongoDB Atlas** stores variable-length transcripts, extracted JSON, and
   decision logs.
+- `call_events` stores every call step in Supabase.
+- `callDocuments` stores the live transcript and event history in MongoDB Atlas.
 - `backend/database/supabase/schema.sql` defines the relational tables.
 - The unique `(technician_id, slot_start)` constraint prevents double booking.
 - `backend/database/supabase/queries/tomorrow_schedule.sql` lists tomorrow's
@@ -66,18 +70,35 @@ npm run dev:backend
 npm run check
 ```
 
+## Calling-Agent Flow
+
+The frontend includes scripted demo buttons for:
+
+- Confirm (`1`)
+- Cancel (`2`)
+- Reschedule (`3`)
+- Wrong key (`7`)
+- No answer
+
+The backend persists `call_started`, `call_answered`, `response_received`,
+and `call_ended` events in Supabase and MongoDB Atlas. Every response is
+saved, including invalid input and no-answer outcomes.
+
+LangSmith traces the calling-agent start, answer, and response runs. Each
+run carries `case:<number>` and `outcome:<outcome>` tags.
+
 ## Assignment Coverage
 
 The foundation includes:
 
-- Ringing, in-call, and call-ended UI states
+- Ringing, connected, waiting, outcome, and ended UI states
 - Answer, hang up, retry, keypad, quick action, and submit controls
 - Transcript and customer timeline surfaces
 - 10 visits, 3 technicians, 4 waiting-list customers, FAQ entries, and prices
 - Call response, extracted details, decision/handoff, and schedule schemas
-- LangSmith configuration hooks
-- Supabase and MongoDB Atlas adapter placeholders
+- LangSmith tracing hooks
+- Supabase and MongoDB Atlas call persistence
 - Prompt and RAG outlines
 
-Prompt 2 can connect the frontend response action to FastAPI and implement the
-calling agent, including wrong-key and no-answer handling.
+Prompt 3 should add the detail agent, structured extraction, Hindi/English
+free-text handling, and the follow-up conversation after confirm/reschedule.

@@ -8,3 +8,4 @@ backend/.venv/
 dist/
 .DS_Store
 docs/
+__pycache__/

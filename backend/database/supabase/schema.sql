@@ -48,3 +48,19 @@ CREATE TABLE final_schedule (
   UNIQUE (technician_id, slot_start)
 );
 
+CREATE TABLE call_events (
+  event_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  call_id TEXT NOT NULL,
+  case_number INTEGER,
+  event_type TEXT NOT NULL,
+  state TEXT NOT NULL,
+  outcome TEXT,
+  raw_value TEXT,
+  transcript JSONB NOT NULL DEFAULT '[]'::jsonb,
+  metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX call_events_call_id_idx ON call_events(call_id);
+CREATE INDEX call_events_outcome_idx ON call_events(outcome);
+

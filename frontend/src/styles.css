@@ -75,6 +75,38 @@ button { font: inherit; }
   font-weight: 600;
 }
 
+.demo-flows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.demo-flows > span {
+  flex-basis: 100%;
+  color: #789087;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.demo-flows button {
+  padding: 8px 11px;
+  border: 1px solid rgba(34,88,68,.16);
+  border-radius: 10px;
+  background: rgba(255,255,255,.72);
+  color: #3f6959;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.demo-flows button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
 .call-workspace {
   display: grid;
   grid-template-columns: minmax(330px, .82fr) minmax(380px, 1fr);
@@ -108,7 +140,12 @@ button { font: inherit; }
 .status-badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .status-ringing { color: #996b22; background: #fff5d9; }
-.status-in-call { color: #237a55; background: #dff7eb; }
+.status-connected, .status-waiting_for_response { color: #237a55; background: #dff7eb; }
+.status-confirmed { color: #237a55; background: #dff7eb; }
+.status-cancelled { color: #7a4242; background: #f8e5e5; }
+.status-reschedule_requested { color: #3f5f91; background: #e5eef8; }
+.status-invalid_input { color: #996b22; background: #fff5d9; }
+.status-no_answer { color: #7a4242; background: #f8e5e5; }
 .status-ended { color: #7a4242; background: #f8e5e5; }
 
 .customer-card {
@@ -131,6 +168,42 @@ button { font: inherit; }
 .call-actions button { display: inline-flex; align-items: center; gap: 8px; min-width: 170px; padding: 12px 18px; border: 0; border-radius: 13px; font-weight: 700; cursor: pointer; }
 .action-primary { background: #2f735c; color: #fff; }
 .action-hangup { background: #b64f4f; color: #fff; }
+.action-secondary { background: #e8eeea; color: #365047; }
+
+.outcome-banner,
+.error-banner {
+  margin-top: 14px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.outcome-banner {
+  background: #e4f3eb;
+  color: #2f735c;
+}
+
+.outcome-invalid_input,
+.outcome-no_answer {
+  background: #fff4dc;
+  color: #8a611f;
+}
+
+.outcome-cancelled {
+  background: #f8e5e5;
+  color: #7a4242;
+}
+
+.outcome-reschedule_requested {
+  background: #e5eef8;
+  color: #3f5f91;
+}
+
+.error-banner {
+  background: #f8e5e5;
+  color: #9a3939;
+}
 .phone-divider { height: 1px; background: #edf0ed; }
 .keypad-section { padding-top: 20px; }
 .section-heading strong { display: block; color: #263b34; font-size: 15px; }
