@@ -49,7 +49,8 @@ LangChain provides:
 
 - prompt templates for detail extraction and RAG grounding
 - Pydantic structured output for extraction
-- optional `ChatOpenAI` model calls when `OPENAI_API_KEY` is configured
+- optional `ChatGoogleGenerativeAI` calls using Gemini's free tier when
+  `GOOGLE_API_KEY` is configured
 - deterministic fallback behavior when no model key is present
 
 RAG uses only `backend/mock-data/faqs.json` and
@@ -104,7 +105,8 @@ backend\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
 ```
 
 Fill `.env` with your Supabase, MongoDB Atlas, and LangSmith credentials.
-`OPENAI_API_KEY` is optional; the deterministic fallback remains available.
+`GOOGLE_API_KEY` is optional; the deterministic fallback remains available.
+The default model is `gemini-3.5-flash-lite`, a Gemini free-tier model.
 
 Start the apps in separate terminals:
 
