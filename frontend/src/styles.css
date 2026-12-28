@@ -144,6 +144,10 @@ button { font: inherit; }
 .status-confirmed { color: #237a55; background: #dff7eb; }
 .status-cancelled { color: #7a4242; background: #f8e5e5; }
 .status-reschedule_requested { color: #3f5f91; background: #e5eef8; }
+.status-cancel { color: #7a4242; background: #f8e5e5; }
+.status-detail_waiting { color: #3f5f91; background: #e5eef8; }
+.status-detail_complete { color: #237a55; background: #dff7eb; }
+.status-human_handoff { color: #996b22; background: #fff5d9; }
 .status-invalid_input { color: #996b22; background: #fff5d9; }
 .status-no_answer { color: #7a4242; background: #f8e5e5; }
 .status-ended { color: #7a4242; background: #f8e5e5; }
@@ -216,7 +220,7 @@ button { font: inherit; }
 .quick-actions button { padding: 9px 5px; border: 1px solid #dfe7e2; border-radius: 10px; background: #f6f8f6; color: #4d625b; font-size: 11px; font-weight: 700; cursor: pointer; }
 .submit-response { width: 100%; margin-top: 10px; padding: 11px; border: 0; border-radius: 11px; background: #17372d; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-.details-panel { display: grid; grid-template-rows: 1.15fr .85fr; overflow: hidden; }
+.details-panel { display: grid; grid-template-rows: auto auto auto; overflow: hidden; }
 .panel-section { padding: 26px; }
 .panel-section + .panel-section { border-top: 1px solid #edf0ed; }
 .live-pill { padding: 6px 9px; border-radius: 999px; background: #eaf4ef; color: #47806b; font-size: 10px; letter-spacing: .08em; }
@@ -234,6 +238,135 @@ button { font: inherit; }
 .timeline-item strong, .timeline-item span { display: block; }
 .timeline-item strong { color: #33473f; font-size: 12px; }
 .timeline-item span { margin-top: 3px; color: #84918d; font-size: 10px; }
+
+.detail-section,
+.rag-section {
+  background: #f8faf8;
+}
+
+.detail-questions {
+  margin: 16px 0;
+  padding-left: 20px;
+  color: #4d625b;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.detail-message {
+  color: #4d625b;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.detail-section textarea,
+.rag-controls input {
+  width: 100%;
+  border: 1px solid #dce5df;
+  border-radius: 12px;
+  background: #fff;
+  color: #263b34;
+  font: inherit;
+}
+
+.detail-section textarea {
+  min-height: 86px;
+  padding: 11px;
+  resize: vertical;
+}
+
+.detail-section select {
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 10px;
+  border: 1px solid #dce5df;
+  border-radius: 10px;
+  background: #fff;
+  color: #4d625b;
+  font: inherit;
+  font-size: 12px;
+}
+
+.detail-section > button,
+.rag-controls button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #17372d;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.detail-section > button:disabled,
+.rag-controls button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.extracted-result,
+.rag-answer {
+  margin-top: 14px;
+  padding: 13px;
+  border-radius: 12px;
+  background: #edf4f0;
+  color: #33473f;
+}
+
+.extracted-result dl {
+  display: grid;
+  grid-template-columns: minmax(110px, .75fr) 1fr;
+  gap: 7px 12px;
+  margin: 10px 0 0;
+  font-size: 11px;
+}
+
+.extracted-result dt {
+  color: #789087;
+  font-weight: 700;
+}
+
+.extracted-result dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.rag-controls {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.rag-controls input {
+  min-width: 0;
+  padding: 10px 11px;
+  font-size: 12px;
+}
+
+.rag-controls button {
+  width: auto;
+  margin-top: 0;
+  padding: 10px 13px;
+}
+
+.rag-answer p {
+  margin: 8px 0 5px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.rag-answer small {
+  color: #789087;
+  font-size: 10px;
+}
+
+.rag-miss {
+  background: #fff4dc;
+  color: #8a611f;
+}
 
 @media (max-width: 1030px) {
   .app-shell { grid-template-columns: 1fr; max-width: 820px; }

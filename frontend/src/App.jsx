@@ -11,6 +11,36 @@ const demoFlows = [
   { label: "Reschedule", caseNumber: 3, rawValue: "3" },
   { label: "Wrong key", caseNumber: 4, rawValue: "7" },
   { label: "No answer", caseNumber: 5, inputType: "no-answer" },
+  {
+    label: "Confirm + details",
+    caseNumber: 1,
+    rawValue: "1",
+    detailText: "Fridge is not cooling, near City Hospital, after 3 pm",
+  },
+  {
+    label: "Vague time",
+    caseNumber: 3,
+    rawValue: "3",
+    detailText: "Come sometime after lunch, maybe",
+  },
+  {
+    label: "Cancellation detail",
+    caseNumber: 1,
+    rawValue: "1",
+    detailText: "Actually, I will not be home",
+  },
+  {
+    label: "RAG success",
+    caseNumber: 1,
+    rawValue: "1",
+    ragQuestion: "How much does an air conditioner inspection cost?",
+  },
+  {
+    label: "RAG miss",
+    caseNumber: 1,
+    rawValue: "1",
+    ragQuestion: "How much will the repair cost?",
+  },
 ];
 
 const stateLabels = {
@@ -22,6 +52,12 @@ const stateLabels = {
   reschedule_requested: "Reschedule requested",
   invalid_input: "Invalid input",
   no_answer: "No answer",
+  detail_waiting: "Detail follow-up",
+  detail_complete: "Details captured",
+  human_handoff: "Human handoff",
+  cancel: "Cancellation",
+  rag_success: "RAG answer",
+  rag_miss: "RAG miss",
   ended: "Call ended",
 };
 
@@ -84,6 +120,13 @@ export default function App() {
   const [error, setError] = useState("");
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [isBusy, setIsBusy] = useState(false);
+  const [detailQuestions, setDetailQuestions] = useState([]);
+  const [detailText, setDetailText] = useState("");
+  const [detailInputType, setDetailInputType] = useState("text");
+  const [extractedDetails, setExtractedDetails] = useState(null);
+  const [detailMessage, setDetailMessage] = useState("");
+  const [ragQuestion, setRagQuestion] = useState("");
+  const [ragAnswer, setRagAnswer] = useState(null);
 
   const callDuration = useMemo(() => {
     const minutes = Math.floor(elapsedSeconds / 60);
@@ -92,7 +135,7 @@ export default function App() {
   }, [elapsedSeconds]);
 
   useEffect(() => {
-    const activeStates = ["connected", "waiting_for_response"];
+    const activeStates = ["connected", "waiting_for_response", "detail_waiting"];
     if (!activeStates.includes(callState)) return undefined;
     const timer = window.setInterval(() => {
       setElapsedSeconds((current) => current + 1);
@@ -114,6 +157,11 @@ export default function App() {
     setSelectedResponse("");
     setOutcomeMessage("");
     setElapsedSeconds(0);
+    setDetailQuestions([]);
+    setDetailText("");
+    setExtractedDetails(null);
+    setDetailMessage("");
+    setRagAnswer(null);
     setCaseNumber(demoCaseNumber);
     try {
       const data = await apiRequest("/api/calls/start", {
@@ -193,11 +241,117 @@ export default function App() {
         data.outcome,
         data.outcome === "invalid_input" ? "ended" : "success",
       );
-      await delay(1200);
-      setCallState("ended");
+      if (["confirmed", "reschedule_requested"].includes(data.outcome)) {
+        await startDetail(currentCallId, currentCaseNumber);
+      } else {
+        await delay(1200);
+        setCallState("ended");
+      }
+      return data;
     } catch (requestError) {
       setError(requestError.message);
       setCallState("ended");
+      return null;
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function startDetail(
+    currentCallId = callId,
+    currentCaseNumber = caseNumber,
+  ) {
+    if (!currentCallId) return null;
+    setIsBusy(true);
+    setError("");
+    try {
+      const data = await apiRequest(
+        `/api/calls/${currentCallId}/detail/start`,
+        {
+          method: "POST",
+          body: JSON.stringify({ caseNumber: currentCaseNumber }),
+        },
+      );
+      setCallState("detail_waiting");
+      setDetailQuestions(data.questions);
+      setTranscript(data.transcript);
+      setDetailMessage("Answer the follow-up questions in Hindi or English.");
+      addTimeline("Detail agent started", "Collecting structured details", "success");
+      return data;
+    } catch (requestError) {
+      setError(requestError.message);
+      return null;
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function submitDetail(
+    text = detailText,
+    currentCallId = callId,
+    currentCaseNumber = caseNumber,
+  ) {
+    if (!text.trim() || !currentCallId) return null;
+    setIsBusy(true);
+    setError("");
+    try {
+      const data = await apiRequest(
+        `/api/calls/${currentCallId}/detail/extract`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            caseNumber: currentCaseNumber,
+            text,
+            inputType: detailInputType,
+          }),
+        },
+      );
+      setTranscript(data.transcript);
+      setExtractedDetails(data.details);
+      setDetailMessage(data.message);
+      setCallState(data.state);
+      setOutcomeMessage(data.message);
+      addTimeline(
+        data.details.cancelled ? "Cancellation detected" : "Details extracted",
+        data.state,
+        data.details.handoffRequired ? "ended" : "success",
+      );
+      return data;
+    } catch (requestError) {
+      setError(requestError.message);
+      return null;
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function askRag(
+    question = ragQuestion,
+    currentCallId = callId,
+    currentCaseNumber = caseNumber,
+  ) {
+    if (!question.trim() || !currentCallId) return null;
+    setIsBusy(true);
+    setError("");
+    try {
+      const data = await apiRequest(`/api/calls/${currentCallId}/rag`, {
+        method: "POST",
+        body: JSON.stringify({
+          caseNumber: currentCaseNumber,
+          question,
+        }),
+      });
+      setTranscript(data.transcript);
+      setRagAnswer(data);
+      addTimeline(
+        data.handoffRequired ? "RAG miss routed to human" : "RAG answer found",
+        data.state,
+        data.handoffRequired ? "ended" : "success",
+      );
+      return data;
+    } catch (requestError) {
+      setError(requestError.message);
+      return null;
     } finally {
       setIsBusy(false);
     }
@@ -208,12 +362,19 @@ export default function App() {
     if (!started) return;
     await answerCall(started.callId, flow.caseNumber);
     await delay(500);
-    await submitResponse(
+    const response = await submitResponse(
       flow.rawValue || "",
       flow.inputType || "keypad",
       started.callId,
       flow.caseNumber,
     );
+    if (!response) return;
+    if (flow.detailText) {
+      await submitDetail(flow.detailText, started.callId, flow.caseNumber);
+    }
+    if (flow.ragQuestion) {
+      await askRag(flow.ragQuestion, started.callId, flow.caseNumber);
+    }
   }
 
   function chooseResponse(value) {
@@ -293,7 +454,12 @@ export default function App() {
                 </button>
               </>
             )}
-            {callState === "ended" && (
+            {callState === "detail_waiting" && (
+              <button type="button" className="action-secondary" onClick={() => submitDetail()} disabled={isBusy || !detailText.trim()}>
+                Submit details
+              </button>
+            )}
+            {["ended", "detail_complete", "human_handoff", "cancel"].includes(callState) && (
               <button type="button" className="action-primary" onClick={retryCall} disabled={isBusy}>
                 ↻ Retry call
               </button>
@@ -338,6 +504,80 @@ export default function App() {
         </div>
 
         <aside className="details-panel">
+          {detailQuestions.length > 0 && (
+            <section className="panel-section detail-section">
+              <div className="panel-heading">
+                <div><span>Detail agent</span><h2>Follow-up questions</h2></div>
+              </div>
+              <ol className="detail-questions">
+                {detailQuestions.map((question) => <li key={question}>{question}</li>)}
+              </ol>
+              {detailMessage && <p className="detail-message">{detailMessage}</p>}
+              <textarea
+                value={detailText}
+                onChange={(event) => setDetailText(event.target.value)}
+                placeholder="Example: Fridge is not cooling, near City Hospital, after 3 pm"
+              />
+              <select
+                value={detailInputType}
+                onChange={(event) => setDetailInputType(event.target.value)}
+              >
+                <option value="text">Text</option>
+                <option value="speech">Speech-like text</option>
+              </select>
+              <button type="button" onClick={() => submitDetail()} disabled={isBusy || !detailText.trim()}>
+                Extract structured details
+              </button>
+
+              {extractedDetails && (
+                <div className="extracted-result">
+                  <strong>Extracted JSON</strong>
+                  <dl>
+                    <dt>Appliance problem</dt>
+                    <dd>{extractedDetails.applianceProblem}</dd>
+                    <dt>Address landmark</dt>
+                    <dd>{extractedDetails.addressLandmark}</dd>
+                    <dt>Preferred time</dt>
+                    <dd>{extractedDetails.preferredTimeSlot}</dd>
+                    <dt>Language</dt>
+                    <dd>{extractedDetails.language}</dd>
+                    <dt>Confidence</dt>
+                    <dd>{extractedDetails.confidence}</dd>
+                    <dt>Missing fields</dt>
+                    <dd>{extractedDetails.missingFields.join(", ") || "None"}</dd>
+                    <dt>Uncertain fields</dt>
+                    <dd>{extractedDetails.uncertainFields.join(", ") || "None"}</dd>
+                    <dt>Route</dt>
+                    <dd>{extractedDetails.route}</dd>
+                  </dl>
+                </div>
+              )}
+            </section>
+          )}
+
+          <section className="panel-section rag-section">
+            <div className="panel-heading">
+              <div><span>RAG knowledge</span><h2>Ask a known question</h2></div>
+            </div>
+            <div className="rag-controls">
+              <input
+                value={ragQuestion}
+                onChange={(event) => setRagQuestion(event.target.value)}
+                placeholder="Ask about a known price or FAQ"
+              />
+              <button type="button" onClick={() => askRag()} disabled={isBusy || !callId || !ragQuestion.trim()}>
+                Ask agent
+              </button>
+            </div>
+            {ragAnswer && (
+              <div className={`rag-answer ${ragAnswer.handoffRequired ? "rag-miss" : "rag-success"}`}>
+                <strong>{ragAnswer.handoffRequired ? "Human handoff" : "Knowledge-base answer"}</strong>
+                <p>{ragAnswer.answer}</p>
+                {ragAnswer.source && <small>Source: {ragAnswer.source}</small>}
+              </div>
+            )}
+          </section>
+
           <section className="panel-section transcript-section">
             <div className="panel-heading">
               <div><span>Live transcript</span><h2>Conversation</h2></div>

@@ -5,6 +5,12 @@ from services.calling_agent import (
     start_call,
     trace_extra,
 )
+from services.detail_agent import (
+    detail_trace_extra,
+    extract_detail_response,
+    start_detail_agent,
+)
+from services.rag import answer_question, find_answer, rag_trace_extra
 
 
 def receive_call_response(call_id: str, payload: dict):
@@ -39,6 +45,43 @@ def answer_calling_flow(call_id: str, payload: dict):
         langsmith_extra=trace_extra(
             payload["caseNumber"],
             "waiting_for_response",
+        ),
+    )
+
+
+def start_detail_flow(call_id: str, payload: dict):
+    return start_detail_agent(
+        call_id=call_id,
+        case_number=payload["caseNumber"],
+        langsmith_extra=detail_trace_extra(
+            payload["caseNumber"],
+            "detail_waiting",
+        ),
+    )
+
+
+def extract_detail_flow(call_id: str, payload: dict):
+    return extract_detail_response(
+        call_id=call_id,
+        case_number=payload["caseNumber"],
+        text=payload["text"],
+        input_type=payload.get("inputType", "text"),
+        langsmith_extra=detail_trace_extra(
+            payload["caseNumber"],
+            "extraction",
+        ),
+    )
+
+
+def answer_rag_flow(call_id: str, payload: dict):
+    rag_outcome = find_answer(payload["question"])["outcome"]
+    return answer_question(
+        call_id=call_id,
+        case_number=payload["caseNumber"],
+        question=payload["question"],
+        langsmith_extra=rag_trace_extra(
+            payload["caseNumber"],
+            rag_outcome,
         ),
     )
 

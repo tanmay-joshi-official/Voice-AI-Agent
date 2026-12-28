@@ -1,9 +1,14 @@
 import json
 import os
+from datetime import datetime, timezone
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 import psycopg
 from pymongo import MongoClient
+
+
+def now_iso():
+    return datetime.now(timezone.utc).isoformat()
 
 
 class CallPersistence:
@@ -49,6 +54,64 @@ class CallPersistence:
         if not document:
             raise LookupError(f"Call {call_id} was not found")
         return document
+
+    def persist_extracted_details(
+        self,
+        call_id,
+        case_number,
+        details,
+        raw_text,
+        input_type,
+        transcript,
+    ):
+        with psycopg.connect(self.supabase_url, autocommit=True) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    INSERT INTO extracted_details (
+                        call_id,
+                        case_number,
+                        raw_text,
+                        input_type,
+                        details,
+                        transcript
+                    )
+                    VALUES (
+                        %s, %s, %s, %s,
+                        %s::jsonb, %s::jsonb
+                    )
+                    ON CONFLICT (call_id)
+                    DO UPDATE SET
+                        case_number = EXCLUDED.case_number,
+                        raw_text = EXCLUDED.raw_text,
+                        input_type = EXCLUDED.input_type,
+                        details = EXCLUDED.details,
+                        transcript = EXCLUDED.transcript,
+                        updated_at = NOW()
+                    """,
+                    (
+                        call_id,
+                        case_number,
+                        raw_text,
+                        input_type,
+                        json.dumps(details),
+                        json.dumps(transcript),
+                    ),
+                )
+
+        collection = self.mongo_client[self.mongodb_database]["callDocuments"]
+        collection.update_one(
+            {"callId": call_id},
+            {
+                "$set": {
+                    "extractedDetails": details,
+                    "transcript": transcript,
+                    "latestState": details["route"],
+                    "updatedAt": now_iso(),
+                }
+            },
+            upsert=True,
+        )
 
     def _insert_supabase_event(self, event):
         with psycopg.connect(self.supabase_url, autocommit=True) as connection:

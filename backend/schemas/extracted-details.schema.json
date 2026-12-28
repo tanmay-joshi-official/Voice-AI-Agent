@@ -9,14 +9,45 @@
     "addressLandmark",
     "preferredTimeSlot",
     "language",
-    "confidence"
+    "confidence",
+    "uncertainFields",
+    "missingFields",
+    "route",
+    "handoffRequired",
+    "cancelled"
   ],
   "properties": {
     "applianceProblem": { "type": "string" },
     "addressLandmark": { "type": "string" },
     "preferredTimeSlot": { "type": "string" },
     "language": { "enum": ["en", "hi", "mixed"] },
-    "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "uncertainFields": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "applianceProblem",
+          "addressLandmark",
+          "preferredTimeSlot"
+        ]
+      }
+    },
+    "missingFields": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "applianceProblem",
+          "addressLandmark",
+          "preferredTimeSlot"
+        ]
+      }
+    },
+    "route": {
+      "enum": ["detail_complete", "human_handoff", "cancel"]
+    },
+    "handoffRequired": { "type": "boolean" },
+    "cancelled": { "type": "boolean" },
+    "inputType": { "enum": ["text", "speech"] }
   }
 }
 

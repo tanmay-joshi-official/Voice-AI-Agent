@@ -16,7 +16,13 @@
  *   addressLandmark: string,
  *   preferredTimeSlot: string,
  *   language: "en" | "hi" | "mixed",
- *   confidence: number
+ *   confidence: number,
+ *   uncertainFields: Array<"applianceProblem" | "addressLandmark" | "preferredTimeSlot">,
+ *   missingFields: Array<"applianceProblem" | "addressLandmark" | "preferredTimeSlot">,
+ *   route: "detail_complete" | "human_handoff" | "cancel",
+ *   handoffRequired: boolean,
+ *   cancelled: boolean,
+ *   inputType?: "text" | "speech"
  * }} ExtractedDetails
  *
  * @typedef {{

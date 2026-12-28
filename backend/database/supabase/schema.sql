@@ -64,3 +64,14 @@ CREATE TABLE call_events (
 CREATE INDEX call_events_call_id_idx ON call_events(call_id);
 CREATE INDEX call_events_outcome_idx ON call_events(outcome);
 
+CREATE TABLE extracted_details (
+  call_id TEXT PRIMARY KEY,
+  case_number INTEGER,
+  raw_text TEXT NOT NULL,
+  input_type TEXT NOT NOT NULL,
+  details JSONB NOT NULL,
+  transcript JSONB NOT NULL DEFAULT '[]'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+

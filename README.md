@@ -23,10 +23,10 @@ Call response -> Calling agent -> Detail agent -> Decision agent
                                   +-> RAG answer
 ```
 
-The calling-agent flow is now deterministic and end to end. The frontend
-starts calls, answers them, waits for a response, submits keypad input, and
-shows the final outcome. The backend classifies valid keys, invalid keys, and
-no-answer cases.
+The calling-agent flow is deterministic and end to end. Confirm and
+reschedule outcomes trigger the detail agent, which collects a free-text or
+speech-like reply and extracts structured details. The RAG layer answers only
+from the FAQ and price list and escalates unknown questions.
 
 ## Database Design
 
@@ -36,6 +36,7 @@ no-answer cases.
   decision logs.
 - `call_events` stores every call step in Supabase.
 - `callDocuments` stores the live transcript and event history in MongoDB Atlas.
+- `extracted_details` stores the structured detail-agent result in Supabase.
 - `backend/database/supabase/schema.sql` defines the relational tables.
 - The unique `(technician_id, slot_start)` constraint prevents double booking.
 - `backend/database/supabase/queries/tomorrow_schedule.sql` lists tomorrow's
@@ -90,6 +91,9 @@ saved, including invalid input and no-answer outcomes.
 LangSmith traces the calling-agent start, answer, and response runs. Each
 run carries `case:<number>` and `outcome:<outcome>` tags.
 
+The detail-agent extraction and RAG answer runs are also traced. RAG success
+and miss outcomes receive separate outcome tags.
+
 ## Assignment Coverage
 
 The foundation includes:
@@ -102,6 +106,9 @@ The foundation includes:
 - LangSmith tracing hooks
 - Supabase and MongoDB Atlas call persistence
 - Prompt and RAG outlines
+- Detail-agent extraction with missing/uncertain fields
+- FAQ and price-list RAG with explicit human fallback
+- 10 Hindi/English extraction examples
 
 Prompt 3 should add the detail agent, structured extraction, Hindi/English
 free-text handling, and the follow-up conversation after confirm/reschedule.
