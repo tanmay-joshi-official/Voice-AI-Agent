@@ -90,12 +90,3 @@ prevents double booking.
 | Urgent safety issue | Route immediately to a human; do not schedule automatically |
 | Conflict | Keep the second request unresolved and route to a human |
 | LangSmith unavailable | Continue the agent run; tracing failure must not block a call |
-
-## Security and Deployment
-
-- Keep Supabase service-role and MongoDB credentials in server environment
-  variables.
-- Use HTTPS for every platform webhook.
-- Keep customer phone numbers masked in demo UI.
-- Do not expose database credentials to Next.js browser code.
-- Deploy FastAPI from `backend/Dockerfile` and Next.js from `frontend/`.
