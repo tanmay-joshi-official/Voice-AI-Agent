@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config.langsmith import configure_langsmith
 from routes.calls import router as calls_router
+from routes.schedule import router as schedule_router
 
 load_dotenv()
 configure_langsmith()
@@ -32,4 +33,5 @@ def health():
 
 
 app.include_router(calls_router, prefix="/api/calls", tags=["calls"])
+app.include_router(schedule_router, prefix="/api/schedule", tags=["schedule"])
 

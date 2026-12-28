@@ -1,5 +1,5 @@
 // MongoDB Atlas shell / mongosh example
-db.callDocuments.find({
+db.decisionLogs.find({
   "decisionLog.handoffRequired": true,
 }).sort({
   createdAt: -1,

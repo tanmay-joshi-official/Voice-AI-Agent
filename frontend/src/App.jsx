@@ -61,6 +61,14 @@ const stateLabels = {
   ended: "Call ended",
 };
 
+function formatSlot(value) {
+  return new Date(value).toLocaleString("en-IN", {
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -127,6 +135,7 @@ export default function App() {
   const [detailMessage, setDetailMessage] = useState("");
   const [ragQuestion, setRagQuestion] = useState("");
   const [ragAnswer, setRagAnswer] = useState(null);
+  const [scheduleResult, setScheduleResult] = useState(null);
 
   const callDuration = useMemo(() => {
     const minutes = Math.floor(elapsedSeconds / 60);
@@ -357,6 +366,29 @@ export default function App() {
     }
   }
 
+  async function buildSchedule() {
+    setIsBusy(true);
+    setError("");
+    try {
+      const data = await apiRequest("/api/schedule/build", {
+        method: "POST",
+        body: JSON.stringify({ caseNumber: 1 }),
+      });
+      setScheduleResult(data);
+      addTimeline(
+        "Decision agent completed",
+        `${data.summary.human_handoff} human handoffs`,
+        data.summary.human_handoff ? "ended" : "success",
+      );
+      return data;
+    } catch (requestError) {
+      setError(requestError.message);
+      return null;
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
   async function runDemoFlow(flow) {
     const started = await startCall({ demoCaseNumber: flow.caseNumber });
     if (!started) return;
@@ -408,6 +440,9 @@ export default function App() {
               {flow.label}
             </button>
           ))}
+          <button type="button" onClick={buildSchedule} disabled={isBusy}>
+            Build final schedule
+          </button>
         </div>
       </section>
 
@@ -600,6 +635,67 @@ export default function App() {
           </section>
         </aside>
       </section>
+
+      {scheduleResult && (
+        <section className="schedule-panel">
+          <div className="schedule-heading">
+            <div>
+              <span>Decision agent</span>
+              <h2>Tomorrow's technician schedule</h2>
+            </div>
+            <span className="schedule-run">{scheduleResult.runId}</span>
+          </div>
+
+          <div className="schedule-summary">
+            {Object.entries(scheduleResult.summary).map(([label, value]) => (
+              <div key={label}>
+                <strong>{value}</strong>
+                <span>{label.replaceAll("_", " ")}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="schedule-content">
+            <div>
+              <h3>Customer decisions</h3>
+              <div className="decision-list">
+                {scheduleResult.decisions.map((decision) => (
+                  <article key={decision.visitId} className={`decision-card decision-${decision.outcome}`}>
+                    <div>
+                      <strong>{decision.customerName}</strong>
+                      <span>{decision.visitId}</span>
+                    </div>
+                    <b>{decision.outcome.replaceAll("_", " ")}</b>
+                    <p>{decision.reason}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3>Final technician allocation</h3>
+              <div className="allocation-table">
+                <div className="allocation-row allocation-header">
+                  <span>Slot</span>
+                  <span>Technician</span>
+                  <span>Customer</span>
+                  <span>Status</span>
+                </div>
+                {scheduleResult.schedule.map((row) => (
+                  <div key={`${row.sourceId}-${row.slot}`} className="allocation-row">
+                    <span>{formatSlot(row.slot)}</span>
+                    <span>{row.technicianName}</span>
+                    <span>{row.customerName}</span>
+                    <b className={`allocation-status status-${row.status}`}>
+                      {row.status.replaceAll("_", " ")}
+                    </b>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
     </main>
   );
 }

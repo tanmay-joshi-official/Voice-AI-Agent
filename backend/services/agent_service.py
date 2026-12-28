@@ -11,6 +11,7 @@ from services.detail_agent import (
     start_detail_agent,
 )
 from services.rag import answer_question, find_answer, rag_trace_extra
+from services.decision_agent import build_schedule, decision_trace_extra
 
 
 def receive_call_response(call_id: str, payload: dict):
@@ -82,6 +83,18 @@ def answer_rag_flow(call_id: str, payload: dict):
         langsmith_extra=rag_trace_extra(
             payload["caseNumber"],
             rag_outcome,
+        ),
+    )
+
+
+def build_schedule_flow(payload: dict):
+    decisions = payload.get("decisions")
+    return build_schedule(
+        decisions=decisions,
+        case_number=payload["caseNumber"],
+        langsmith_extra=decision_trace_extra(
+            payload["caseNumber"],
+            "schedule_success",
         ),
     )
 

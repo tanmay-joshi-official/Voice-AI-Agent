@@ -10,7 +10,15 @@
     "technicianName": { "type": "string", "minLength": 1 },
     "slot": { "type": "string", "minLength": 1 },
     "visitId": { "type": ["string", "null"] },
-    "status": { "enum": ["available", "booked", "blocked"] }
+    "status": {
+      "enum": [
+        "available",
+        "booked",
+        "blocked",
+        "cancelled",
+        "opt_out"
+      ]
+    }
   }
 }
 

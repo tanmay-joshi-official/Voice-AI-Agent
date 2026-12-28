@@ -1,6 +1,6 @@
 /**
  * @typedef {"confirm" | "cancel" | "reschedule" | "no-answer" | "wrong-key"} CallResponseType
- * @typedef {"confirm" | "cancel" | "reschedule" | "unclear" | "urgent"} DecisionType
+ * @typedef {"confirmed" | "cancelled" | "rescheduled" | "unclear" | "urgent" | "rag_miss" | "opt_out"} DecisionType
  *
  * @typedef {{
  *   callId: string,
@@ -39,7 +39,7 @@
  *   technicianName: string,
  *   slot: string,
  *   visitId: string | null,
- *   status: "available" | "booked" | "blocked"
+ *   status: "available" | "booked" | "blocked" | "cancelled" | "opt_out"
  * }} ScheduleRow
  */
 

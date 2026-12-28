@@ -14,7 +14,15 @@
   ],
   "properties": {
     "decision": {
-      "enum": ["confirm", "cancel", "reschedule", "unclear", "urgent"]
+      "enum": [
+        "confirmed",
+        "cancelled",
+        "rescheduled",
+        "unclear",
+        "urgent",
+        "rag_miss",
+        "opt_out"
+      ]
     },
     "visitId": { "type": "string", "minLength": 1 },
     "technicianId": { "type": ["string", "null"] },

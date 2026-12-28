@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/database/mongodb-atlas/decision-log.schema.json",
+  "title": "MongoDB decision log document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "runId",
+    "visitId",
+    "customerName",
+    "decisionLog",
+    "createdAt"
+  ],
+  "properties": {
+    "runId": { "type": "string", "minLength": 1 },
+    "visitId": { "type": "string", "minLength": 1 },
+    "customerName": { "type": "string", "minLength": 1 },
+    "decisionLog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "reason",
+        "handoffRequired",
+        "urgent"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "confirmed",
+            "cancelled",
+            "rescheduled",
+            "unclear",
+            "urgent",
+            "rag_miss",
+            "opt_out"
+          ]
+        },
+        "reason": { "type": "string", "minLength": 1 },
+        "handoffRequired": { "type": "boolean" },
+        "urgent": { "type": "boolean" }
+      }
+    },
+    "createdAt": { "type": "string", "format": "date-time" }
+  }
+}

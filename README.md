@@ -28,6 +28,10 @@ reschedule outcomes trigger the detail agent, which collects a free-text or
 speech-like reply and extracts structured details. The RAG layer answers only
 from the FAQ and price list and escalates unknown questions.
 
+The decision agent builds tomorrow's deterministic technician schedule,
+fills exact freed slots from the waiting list, and routes unclear, urgent,
+unknown-pricing, and opt-out cases through explicit rules.
+
 ## Database Design
 
 - **Supabase** stores customers, visits, technicians, waiting-list entries,
@@ -37,6 +41,9 @@ from the FAQ and price list and escalates unknown questions.
 - `call_events` stores every call step in Supabase.
 - `callDocuments` stores the live transcript and event history in MongoDB Atlas.
 - `extracted_details` stores the structured detail-agent result in Supabase.
+- `final_schedule` stores the technician allocation and conflict-safe status.
+- `decision_logs` stores one-line reasons and human-handoff flags.
+- `opt_outs` records respected "do not call" requests.
 - `backend/database/supabase/schema.sql` defines the relational tables.
 - The unique `(technician_id, slot_start)` constraint prevents double booking.
 - `backend/database/supabase/queries/tomorrow_schedule.sql` lists tomorrow's
@@ -94,6 +101,14 @@ run carries `case:<number>` and `outcome:<outcome>` tags.
 The detail-agent extraction and RAG answer runs are also traced. RAG success
 and miss outcomes receive separate outcome tags.
 
+Decision traces use:
+
+- `decision-agent-build` for a completed schedule
+- `decision-agent-handoff` for urgent, unclear, or RAG-miss handoffs
+
+The trace tags include `case:<number>`, `agent:decision`, and
+`outcome:<outcome>`.
+
 ## Assignment Coverage
 
 The foundation includes:
@@ -109,6 +124,11 @@ The foundation includes:
 - Detail-agent extraction with missing/uncertain fields
 - FAQ and price-list RAG with explicit human fallback
 - 10 Hindi/English extraction examples
+- Deterministic decision agent and conflict-safe schedule
+- Waiting-list filling for exact freed slots
+- Human handoff for unclear, urgent, and unknown-pricing cases
+- Opt-out logging and no-further-call handling
+- Frontend decision summary and final technician allocation
 
-Prompt 3 should add the detail agent, structured extraction, Hindi/English
-free-text handling, and the follow-up conversation after confirm/reschedule.
+Prompt 5 should add the integration design, flow diagram, and submission
+demo assets.
