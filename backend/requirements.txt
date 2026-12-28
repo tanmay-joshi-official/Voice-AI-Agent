@@ -1,0 +1,6 @@
+fastapi==0.115.14
+uvicorn==0.34.3
+python-dotenv==1.1.1
+supabase==2.17.0
+pymongo==4.13.2
+

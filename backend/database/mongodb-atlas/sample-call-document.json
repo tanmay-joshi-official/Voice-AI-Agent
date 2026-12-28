@@ -1,0 +1,28 @@
+{
+  "callId": "CALL-20261229-001",
+  "visitId": "VIS-1001",
+  "transcript": [
+    {
+      "speaker": "agent",
+      "text": "Press 1 to confirm tomorrow's visit."
+    },
+    {
+      "speaker": "customer",
+      "text": "I will not be home."
+    }
+  ],
+  "extractedDetails": {
+    "applianceProblem": "Not provided",
+    "addressLandmark": "Not provided",
+    "preferredTimeSlot": "Not provided",
+    "language": "en",
+    "confidence": 0.92
+  },
+  "decisionLog": {
+    "decision": "unclear",
+    "reason": "Customer confirmed by key but said they will not be home.",
+    "handoffRequired": true
+  },
+  "createdAt": "2026-12-28T17:21:12+05:30"
+}
+

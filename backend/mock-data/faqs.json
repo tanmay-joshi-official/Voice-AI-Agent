@@ -1,0 +1,18 @@
+[
+  {
+    "id": "FAQ-1",
+    "question": "Do I need to be home for the repair visit?",
+    "answer": "Yes. An adult should be home so the technician can access the appliance and explain the repair."
+  },
+  {
+    "id": "FAQ-2",
+    "question": "What should I do before the technician arrives?",
+    "answer": "Keep the appliance accessible, switch it off, and note any error codes or unusual sounds."
+  },
+  {
+    "id": "FAQ-3",
+    "question": "Can I reschedule my visit?",
+    "answer": "Yes. Press 3 or tell the agent your preferred time slot."
+  }
+]
+

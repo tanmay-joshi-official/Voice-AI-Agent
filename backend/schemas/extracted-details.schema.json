@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/extracted-details.schema.json",
+  "title": "ExtractedDetails",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "applianceProblem",
+    "addressLandmark",
+    "preferredTimeSlot",
+    "language",
+    "confidence"
+  ],
+  "properties": {
+    "applianceProblem": { "type": "string" },
+    "addressLandmark": { "type": "string" },
+    "preferredTimeSlot": { "type": "string" },
+    "language": { "enum": ["en", "hi", "mixed"] },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+  }
+}
+

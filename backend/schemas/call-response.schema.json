@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/call-response.schema.json",
+  "title": "CallResponse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["callId", "visitId", "responseType", "rawValue", "receivedAt", "source"],
+  "properties": {
+    "callId": { "type": "string", "minLength": 1 },
+    "visitId": { "type": "string", "minLength": 1 },
+    "responseType": {
+      "enum": ["confirm", "cancel", "reschedule", "no-answer", "wrong-key"]
+    },
+    "rawValue": { "type": "string" },
+    "receivedAt": { "type": "string", "format": "date-time" },
+    "source": { "enum": ["keypad", "speech", "text"] }
+  }
+}
+

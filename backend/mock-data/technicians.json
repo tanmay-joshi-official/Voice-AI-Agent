@@ -1,0 +1,21 @@
+[
+  {
+    "technicianId": "TECH-1",
+    "name": "Vikram Rao",
+    "specialties": ["Refrigerator", "Microwave", "Dishwasher"],
+    "active": true
+  },
+  {
+    "technicianId": "TECH-2",
+    "name": "Priya Menon",
+    "specialties": ["Air conditioner", "Refrigerator", "Washing machine"],
+    "active": true
+  },
+  {
+    "technicianId": "TECH-3",
+    "name": "Farhan Khan",
+    "specialties": ["Washing machine", "Air conditioner", "Microwave"],
+    "active": true
+  }
+]
+

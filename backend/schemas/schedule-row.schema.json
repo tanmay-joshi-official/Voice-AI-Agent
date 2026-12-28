@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/schedule-row.schema.json",
+  "title": "ScheduleRow",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["technicianId", "technicianName", "slot", "visitId", "status"],
+  "properties": {
+    "technicianId": { "type": "string", "minLength": 1 },
+    "technicianName": { "type": "string", "minLength": 1 },
+    "slot": { "type": "string", "minLength": 1 },
+    "visitId": { "type": ["string", "null"] },
+    "status": { "enum": ["available", "booked", "blocked"] }
+  }
+}
+

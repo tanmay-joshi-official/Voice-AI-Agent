@@ -1,0 +1,35 @@
+[
+  {
+    "waitingId": "WAIT-1",
+    "customerName": "Tara Bose",
+    "phone": "+91-90000-20001",
+    "appliance": "Air conditioner",
+    "preferredSlot": "2026-12-29T15:00:00+05:30",
+    "priority": "normal"
+  },
+  {
+    "waitingId": "WAIT-2",
+    "customerName": "Aditya Jain",
+    "phone": "+91-90000-20002",
+    "appliance": "Refrigerator",
+    "preferredSlot": "2026-12-29T17:00:00+05:30",
+    "priority": "normal"
+  },
+  {
+    "waitingId": "WAIT-3",
+    "customerName": "Nisha Gupta",
+    "phone": "+91-90000-20003",
+    "appliance": "Washing machine",
+    "preferredSlot": "2026-12-29T19:00:00+05:30",
+    "priority": "normal"
+  },
+  {
+    "waitingId": "WAIT-4",
+    "customerName": "Rahul Verma",
+    "phone": "+91-90000-20004",
+    "appliance": "Microwave",
+    "preferredSlot": "2026-12-29T20:00:00+05:30",
+    "priority": "normal"
+  }
+]
+

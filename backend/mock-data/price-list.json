@@ -1,0 +1,18 @@
+[
+  {
+    "service": "Visit charge",
+    "priceInr": 349,
+    "note": "Basic diagnostic visit"
+  },
+  {
+    "service": "Air conditioner inspection",
+    "priceInr": 499,
+    "note": "Inspection only; repair parts are extra"
+  },
+  {
+    "service": "Refrigerator inspection",
+    "priceInr": 449,
+    "note": "Inspection only; repair parts are extra"
+  }
+]
+

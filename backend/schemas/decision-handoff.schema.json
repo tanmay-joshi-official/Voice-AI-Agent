@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/decision-handoff.schema.json",
+  "title": "DecisionHandoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "decision",
+    "visitId",
+    "technicianId",
+    "slot",
+    "reason",
+    "handoffRequired"
+  ],
+  "properties": {
+    "decision": {
+      "enum": ["confirm", "cancel", "reschedule", "unclear", "urgent"]
+    },
+    "visitId": { "type": "string", "minLength": 1 },
+    "technicianId": { "type": ["string", "null"] },
+    "slot": { "type": ["string", "null"] },
+    "reason": { "type": "string", "minLength": 1 },
+    "handoffRequired": { "type": "boolean" }
+  }
+}
+
