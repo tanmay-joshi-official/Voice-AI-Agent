@@ -184,6 +184,11 @@ The demo should show:
 - one RAG success trace
 - one RAG miss trace
 
+Public LangSmith traces:
+
+- [LangSmith trace 1](https://smith.langchain.com/public/af98df61-43a3-4efb-9ee0-8036413dcaa1/r/01a2bd6d-02d3-7800-b521-e9d8829e5369?start_time=2026-12-28T16%3A12%3A47.699913Z)
+- [LangSmith trace 2](https://smith.langchain.com/public/71cc5848-0993-4a18-b800-91b6fbbc3a5b/r/01a2bd6e-01d8-74ee-bb91-91cdb5d0a5fa?start_time=2026-12-28T16%3A13%3A52.984177Z)
+
 See `docs/langsmith.md` for trace details.
 
 ## Validation
