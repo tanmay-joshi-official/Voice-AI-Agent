@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:3001";
 const keypadKeys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
 const demoFlows = [
   { label: "Confirm", caseNumber: 1, rawValue: "1" },
@@ -29,10 +30,17 @@ function delay(ms) {
 }
 
 async function apiRequest(path, options = {}) {
-  const response = await fetch(`${API_URL}${path}`, {
-    headers: { "Content-Type": "application/json", ...options.headers },
-    ...options,
-  });
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      headers: { "Content-Type": "application/json", ...options.headers },
+      ...options,
+    });
+  } catch {
+    throw new Error(
+      `Cannot reach the call backend at ${API_URL}. Start the FastAPI backend and retry.`,
+    );
+  }
   const body = await response.json();
   if (!response.ok) {
     throw new Error(body.detail || "The call service returned an error.");

@@ -63,6 +63,9 @@ npm run dev:backend
 
 - Frontend: `http://localhost:3000`
 - Backend health: `http://localhost:3001/api/health`
+- The frontend uses `http://127.0.0.1:3001` by default to avoid localhost
+  IPv4/IPv6 resolution failures. Set `NEXT_PUBLIC_API_URL` for a deployed
+  backend.
 
 ## Validation
 
